@@ -1,0 +1,30 @@
+{
+  "name": "tasteiy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tasteiy.com — Traditional Snacks & Food E-Commerce Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:shared": "npm --workspace=@tasteiy/shared run build",
+    "dev:api": "npm --workspace=@tasteiy/api run dev",
+    "dev:web": "npm --workspace=@tasteiy/web run dev",
+    "dev": "concurrently -n api,web -c yellow,green \"npm run dev:api\" \"npm run dev:web\"",
+    "build": "npm run build:shared && npm --workspace=@tasteiy/web run build",
+    "lint": "npm --workspace=@tasteiy/shared run typecheck && npm --workspace=@tasteiy/api run lint && npm --workspace=@tasteiy/web run lint",
+    "typecheck": "npm --workspace=@tasteiy/shared run typecheck && npm --workspace=@tasteiy/web run typecheck",
+    "test": "npm --workspace=@tasteiy/api test && npm --workspace=@tasteiy/web test",
+    "create-admin": "npm --workspace=@tasteiy/api run create-admin",
+    "seed": "npm --workspace=@tasteiy/api run seed",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,js,jsx,json,md}\" \"packages/**/*.{ts,js,json}\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "prettier": "^3.4.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
