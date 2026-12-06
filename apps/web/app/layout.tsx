@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Caveat, Lora, Playfair_Display, Poppins } from "next/font/google";
 import Script from "next/script";
 import { Toaster } from "react-hot-toast";
-import { CookieBanner } from "@/components/ui/CookieBanner";
-import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
+import { CookieBanner } from "@/components/layout/CookieBanner";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { publicEnv } from "@/lib/env";
 import "./globals.css";
 
@@ -38,11 +38,22 @@ const lora = Lora({
 export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
   title: {
-    default: `${publicEnv.NEXT_PUBLIC_SITE_NAME} — Handmade Traditional Indian Snacks & Sweets`,
+    default: `${publicEnv.NEXT_PUBLIC_SITE_NAME} — Handmade Thekua, Pedakiya, Tilkut, Lai, Malpua, Nimki & Sev`,
     template: `%s | ${publicEnv.NEXT_PUBLIC_SITE_NAME}`,
   },
   description:
-    "Authentic handmade traditional snacks, cold-pressed murukku, palm jaggery chikki, and heritage sweets crafted in small batches with zero preservatives.",
+    "Order authentic handmade Desi Ghee Thekua, Khoya Pedakiya, Gaya Tilkut, Murmura Lai, Kesar Malpua, Pua, Ajwain Nimki & Masala Besan Sev.",
+  icons: {
+    icon: [
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: {
+    title: publicEnv.NEXT_PUBLIC_SITE_NAME,
+  },
   openGraph: {
     type: "website",
     siteName: publicEnv.NEXT_PUBLIC_SITE_NAME,

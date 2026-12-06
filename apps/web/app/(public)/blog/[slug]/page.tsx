@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogArticleView } from "@/components/blog/BlogArticleView";
 import { BlogCard } from "@/components/blog/BlogCard";
-import { JsonLd } from "@/components/ui/JsonLd";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { apiFetch, safeServerFetch } from "@/lib/api";
 import { publicEnv } from "@/lib/env";
 

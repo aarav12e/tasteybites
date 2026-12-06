@@ -4,17 +4,19 @@ import { formatINR, type StoreSettingsDTO } from "@tasteiy/shared";
 import { ArrowRight, ShoppingBag, Tag, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import useSWR from "swr";
+import { useMounted } from "@/hooks/useMounted";
 import { apiFetch } from "@/lib/api";
-import { useCartStore } from "@/lib/cart-store";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { notify } from "@/lib/notify";
+import { computeCartTotals, validateCouponCode } from "@/lib/pricing";
+import { useCartStore } from "@/stores/cart-store";
 
 export default function CartPage() {
   const { items, couponCode, discount, updateQty, removeItem, applyCoupon, clearCoupon } =
     useCartStore();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   const [codeInput, setCodeInput] = useState("");
   const [checkingCoupon, setCheckingCoupon] = useState(false);
 
@@ -22,10 +24,6 @@ export default function CartPage() {
     apiFetch<StoreSettingsDTO>("/settings")
   );
   const settings = settingsRes?.data;
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) {
     return (
@@ -36,24 +34,17 @@ export default function CartPage() {
     );
   }
 
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-  const freeAbove = settings?.freeShippingAbove ?? 799;
-  const baseShipping = settings?.shippingFee ?? 60;
-  const shipping = subtotal >= freeAbove || subtotal === 0 ? 0 : baseShipping;
-  const total = Math.max(0, subtotal + shipping - discount);
-  const remainingForFreeShipping = Math.max(0, freeAbove - subtotal);
+  const { subtotal, shipping, total, remainingForFree: remainingForFreeShipping } =
+    computeCartTotals(items, discount, settings);
 
   const handleApplyCoupon = async () => {
     const trimmed = codeInput.trim().toUpperCase();
     if (!trimmed) return;
     setCheckingCoupon(true);
     try {
-      const res = await apiFetch<{ code: string; discount: number }>("/coupons/validate", {
-        method: "POST",
-        body: JSON.stringify({ code: trimmed, subtotal }),
-      });
-      applyCoupon(res.data.code, res.data.discount);
-      notify.success(`Coupon ${res.data.code} applied! You save ${formatINR(res.data.discount)}.`);
+      const coupon = await validateCouponCode(trimmed, subtotal);
+      applyCoupon(coupon.code, coupon.discount);
+      notify.success(`Coupon ${coupon.code} applied! You save ${formatINR(coupon.discount)}.`);
     } catch (err) {
       clearCoupon();
       notify.error(err instanceof Error ? err.message : "Invalid coupon code");
@@ -70,7 +61,7 @@ export default function CartPage() {
         </div>
         <h1 className="text-3xl font-heading font-bold text-neutral">Your Snack Dabba is Empty</h1>
         <p className="text-neutral/75">
-          Fill it with crisp Kai Murukku, smoky Karupatti Chikki, or A2 Ghee Mysore Pak.
+          Fill it with Desi Ghee Thekua, Khoya Pedakiya, Tilkut, Lai, Malpua, Nimki, or Sev.
         </p>
         <Link href="/shop" className="btn btn-primary">
           Start Shopping
@@ -184,7 +175,7 @@ export default function CartPage() {
                   type="text"
                   value={codeInput}
                   onChange={(e) => setCodeInput(e.target.value)}
-                  placeholder="HERITAGE10"
+                  placeholder="TASTEIY10"
                   className="input input-sm input-bordered flex-1 bg-base-100 uppercase"
                 />
                 <button

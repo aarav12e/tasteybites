@@ -19,6 +19,7 @@ const envSchema = z.object({
   MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
 
   JWT_SECRET: z.string().min(16, "JWT_SECRET must be at least 16 characters"),
+  USER_JWT_SECRET: z.string().optional().default(""),
   JWT_EXPIRES_IN: z.string().default("1d"),
   COOKIE_DOMAIN: z.string().optional().default(""),
   ADMIN_ID: z.string().min(3, "ADMIN_ID is required"),

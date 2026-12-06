@@ -6,5 +6,6 @@ export * from "./schemas/order.js";
 export * from "./schemas/testimonial.js";
 export * from "./schemas/coupon.js";
 export * from "./schemas/engagement.js";
+export * from "./schemas/user.js";
 export * from "./types/index.js";
 export * from "./utils/index.js";

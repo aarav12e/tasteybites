@@ -8,18 +8,21 @@ import {
   type OrderDTO,
   type StoreSettingsDTO,
 } from "@tasteiy/shared";
-import { Lock, MapPin, ShieldCheck } from "lucide-react";
+import { Check, Lock, MapPin, ShieldCheck, User as UserIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import useSWR from "swr";
 import { z } from "zod";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useMounted } from "@/hooks/useMounted";
 import { apiFetch } from "@/lib/api";
-import { useCartStore } from "@/lib/cart-store";
 import { publicEnv } from "@/lib/env";
 import { notify } from "@/lib/notify";
+import { computeCartTotals } from "@/lib/pricing";
 import { loadRazorpayScript } from "@/lib/razorpay";
+import { useCartStore } from "@/stores/cart-store";
 
 const checkoutFormSchema = z.object({
   customer: customerInfoSchema,
@@ -32,7 +35,10 @@ type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, couponCode, discount, clearCart } = useCartStore();
-  const [mounted, setMounted] = useState(false);
+  const { authenticated, user, profile } = useCurrentUser();
+  const mounted = useMounted();
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const prefilledRef = useRef(false);
   const [pincodeStatus, setPincodeStatus] = useState<{
     checked: boolean;
     serviceable: boolean;
@@ -49,6 +55,8 @@ export default function CheckoutPage() {
     register,
     handleSubmit,
     watch,
+    setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutFormSchema),
@@ -62,8 +70,32 @@ export default function CheckoutPage() {
   const pincodeValue = watch("shippingAddress.pincode");
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (!authenticated || !user || prefilledRef.current) return;
+    prefilledRef.current = true;
+
+    const current = getValues();
+    if (!current.customer.name && (profile?.name || user.name)) {
+      setValue("customer.name", profile?.name || user.name);
+    }
+    if (!current.customer.email && user.email) {
+      setValue("customer.email", user.email);
+    }
+    if (!current.customer.phone && profile?.phone) {
+      setValue("customer.phone", profile.phone);
+    }
+
+    const savedAddresses = profile?.addresses || [];
+    const defaultAddr = savedAddresses.find((a) => a.isDefault) || savedAddresses[0];
+    if (defaultAddr && !current.shippingAddress.line1) {
+      setSelectedAddressId(defaultAddr._id);
+      setValue("shippingAddress.line1", defaultAddr.line1);
+      setValue("shippingAddress.line2", defaultAddr.line2 || "");
+      setValue("shippingAddress.city", defaultAddr.city);
+      setValue("shippingAddress.state", defaultAddr.state);
+      setValue("shippingAddress.pincode", defaultAddr.pincode);
+      setValue("shippingAddress.country", defaultAddr.country || "India");
+    }
+  }, [authenticated, user, profile, getValues, setValue]);
 
   const checkPincode = async () => {
     if (!/^[1-9][0-9]{5}$/.test(pincodeValue || "")) {
@@ -111,11 +143,7 @@ export default function CheckoutPage() {
     );
   }
 
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-  const freeAbove = settings?.freeShippingAbove ?? 799;
-  const baseShipping = settings?.shippingFee ?? 60;
-  const shipping = subtotal >= freeAbove ? 0 : baseShipping;
-  const total = Math.max(1, subtotal + shipping - discount);
+  const { subtotal, shipping, total } = computeCartTotals(items, discount, settings, 1);
 
   const onSubmit = async (values: CheckoutFormValues) => {
     setProcessingPayment(true);
@@ -210,11 +238,31 @@ export default function CheckoutPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10 space-y-8">
-      <header className="space-y-1">
-        <p className="font-accent text-2xl text-secondary">Guest Checkout — Fast &amp; Secure</p>
-        <h1 className="text-3xl sm:text-4xl font-heading font-bold text-neutral">
-          Delivery &amp; Payment
-        </h1>
+      <header className="space-y-2">
+        <p className="font-accent text-2xl text-secondary">
+          {authenticated ? "Express Checkout" : "Guest Checkout — Fast & Secure"}
+        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl sm:text-4xl font-heading font-bold text-neutral">
+            Delivery &amp; Payment
+          </h1>
+          {!authenticated ? (
+            <a
+              href="/api/auth/login?provider=google&returnTo=/checkout"
+              className="btn btn-outline btn-sm border-neutral text-neutral rounded-full gap-2"
+            >
+              <UserIcon className="w-4 h-4 text-secondary" />
+              Sign in with Google to autofill
+            </a>
+          ) : (
+            <Link
+              href="/account"
+              className="text-xs font-semibold text-secondary hover:underline"
+            >
+              Signed in as {user?.email} · Manage addresses
+            </Link>
+          )}
+        </div>
       </header>
 
       <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -260,7 +308,47 @@ export default function CheckoutPage() {
           </div>
 
           <div className="bg-base-200 border border-base-300 rounded-box p-6 space-y-4">
-            <h2 className="font-heading text-xl font-bold text-neutral">2. Shipping Address</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-heading text-xl font-bold text-neutral">2. Shipping Address</h2>
+              {authenticated && (profile?.addresses?.length ?? 0) > 0 ? (
+                <Link href="/account" className="text-xs font-semibold text-secondary hover:underline">
+                  + Add / Edit Saved
+                </Link>
+              ) : null}
+            </div>
+
+            {authenticated && (profile?.addresses?.length ?? 0) > 0 ? (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-neutral/75">Select a saved address:</p>
+                <div className="flex flex-wrap gap-2">
+                  {profile!.addresses.map((addr) => (
+                    <button
+                      key={addr._id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedAddressId(addr._id);
+                        setValue("shippingAddress.line1", addr.line1, { shouldValidate: true });
+                        setValue("shippingAddress.line2", addr.line2 || "");
+                        setValue("shippingAddress.city", addr.city, { shouldValidate: true });
+                        setValue("shippingAddress.state", addr.state, { shouldValidate: true });
+                        setValue("shippingAddress.pincode", addr.pincode, { shouldValidate: true });
+                        setValue("shippingAddress.country", addr.country || "India");
+                      }}
+                      className={`btn btn-xs h-8 px-3 rounded-full gap-1.5 ${
+                        selectedAddressId === addr._id
+                          ? "btn-primary"
+                          : "bg-base-100 border-base-300 text-neutral"
+                      }`}
+                    >
+                      {selectedAddressId === addr._id ? <Check className="w-3.5 h-3.5" /> : null}
+                      <span>
+                        {addr.label} ({addr.pincode})
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
             <div>
               <label className="label-text text-xs font-medium">Address Line 1 *</label>
               <input
@@ -356,7 +444,7 @@ export default function CheckoutPage() {
         </div>
 
         <aside className="lg:col-span-5 space-y-4">
-          <div className="bg-base-200 border border-base-300 rounded-box p-6 space-y-5 sticky top-24">
+          <div className="bg-base-200 border border-base-300 rounded-box p-5 sm:p-6 space-y-5 lg:sticky lg:top-24">
             <h2 className="font-heading text-xl font-bold text-neutral">Order Summary</h2>
 
             <ul className="space-y-3 divide-y divide-base-300 text-sm">

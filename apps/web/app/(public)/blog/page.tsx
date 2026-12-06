@@ -52,7 +52,7 @@ export default async function BlogListPage({
           name="search"
           defaultValue={searchParams.search || ""}
           placeholder="Search stories, ingredients..."
-          className="input input-sm input-bordered flex-1 min-w-[200px] bg-base-100"
+          className="input input-sm input-bordered w-full sm:flex-1 min-w-0 bg-base-100"
         />
         <select
           name="category"

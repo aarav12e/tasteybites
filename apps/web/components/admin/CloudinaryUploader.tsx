@@ -121,7 +121,7 @@ export function CloudinaryUploader({
             type="text"
             value={altText}
             onChange={(e) => setAltText(e.target.value)}
-            placeholder="e.g. Golden Kai Murukku served in brass bowl"
+            placeholder="e.g. Golden stamped Desi Ghee Thekua on brass plate"
             className="input input-sm input-bordered w-full mt-1"
           />
         </div>

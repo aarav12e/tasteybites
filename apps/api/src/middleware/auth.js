@@ -44,3 +44,28 @@ export function requireAdmin(req, _res, next) {
     return next(new AppError("Session expired or invalid", 401, "UNAUTHORIZED"));
   }
 }
+
+export function requireUser(req, _res, next) {
+  const authHeader = req.get("authorization") || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (!token) {
+    return next(new AppError("Customer login required", 401, "UNAUTHORIZED"));
+  }
+
+  const secret = env.USER_JWT_SECRET || env.JWT_SECRET;
+  try {
+    const decoded = jwt.verify(token, secret);
+    if (!decoded || decoded.role !== "customer" || !decoded.auth0Id || !decoded.email) {
+      return next(new AppError("Invalid customer session", 401, "UNAUTHORIZED"));
+    }
+    req.user = {
+      auth0Id: String(decoded.auth0Id),
+      email: String(decoded.email).toLowerCase(),
+      name: String(decoded.name || "Tasteiy Customer"),
+      avatar: String(decoded.avatar || ""),
+    };
+    return next();
+  } catch {
+    return next(new AppError("Customer session expired or invalid", 401, "UNAUTHORIZED"));
+  }
+}

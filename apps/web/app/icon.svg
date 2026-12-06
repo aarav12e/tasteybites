@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="tasteiyBg" cx="50%" cy="35%" r="72%">
+      <stop offset="0%" stop-color="#D1280D"/>
+      <stop offset="100%" stop-color="#9A1704"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#tasteiyBg)"/>
+  <rect x="3.5" y="3.5" width="57" height="57" rx="13" fill="none" stroke="#F5C518" stroke-width="2" stroke-opacity="0.72"/>
+  <path
+    d="M15 17 H49 V26.5 H45.2 C44.5 22.8 42.6 21.5 39 21.5 H36.2 V44 C36.2 46.2 37.6 46.8 41 47.1 V49.5 H23 V47.1 C26.4 46.8 27.8 46.2 27.8 44 V21.5 H25 C21.4 21.5 19.5 22.8 18.8 26.5 H15 Z"
+    fill="#F5C518"
+  />
+</svg>

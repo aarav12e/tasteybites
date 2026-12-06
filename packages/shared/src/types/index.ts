@@ -184,3 +184,34 @@ export interface StoreSettingsDTO {
   blockedPincodes?: string[];
   serviceableStates?: string[];
 }
+
+export interface UserAddressDTO {
+  _id: string;
+  label: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  pincode: string;
+  country: string;
+  isDefault: boolean;
+}
+
+export interface UserProfileDTO {
+  _id: string;
+  auth0Id: string;
+  email: string;
+  name: string;
+  avatar?: string;
+  phone: string;
+  addresses: UserAddressDTO[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuthSessionUser {
+  auth0Id: string;
+  email: string;
+  name: string;
+  avatar?: string;
+}

@@ -31,6 +31,7 @@ import {
   publicTestimonialRouter,
 } from "./modules/testimonials/routes.js";
 import adminUploadRouter from "./modules/uploads/routes.js";
+import userRouter from "./modules/users/routes.js";
 import { sendSuccess } from "./utils/apiResponse.js";
 
 export function createApp() {
@@ -109,6 +110,7 @@ export function createApp() {
   app.use("/api/v1/newsletter", publicNewsletterRouter);
   app.use("/api/v1/contact", publicContactRouter);
   app.use("/api/v1", publicSettingsRouter);
+  app.use("/api/v1/account", userRouter);
 
   // Admin API routes (JWT cookie + CSRF header required on mutating actions)
   app.use("/api/v1/admin", adminAuthRouter);

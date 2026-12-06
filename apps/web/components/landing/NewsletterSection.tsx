@@ -5,8 +5,8 @@ import { newsletterSchema, type NewsletterInput } from "@tasteiy/shared";
 import { Instagram, MessageCircle, Send } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { apiFetch } from "@/lib/api";
-import { publicEnv } from "@/lib/env";
 import { notify } from "@/lib/notify";
+import { getWhatsAppUrl } from "@/lib/site";
 
 export function NewsletterSection() {
   const {
@@ -39,14 +39,14 @@ export function NewsletterSection() {
     }
   };
 
-  const whatsappNum = (publicEnv.NEXT_PUBLIC_WHATSAPP_NUMBER || "919876543210").replace(/\D/g, "");
+  const whatsappHref = getWhatsAppUrl();
 
   return (
-    <section className="bg-neutral text-neutral-content rounded-box p-8 sm:p-12">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-6 space-y-3">
-          <p className="font-accent text-2xl text-primary">Join the Heritage Kitchen</p>
-          <h2 className="font-heading text-3xl font-bold">
+    <section className="bg-neutral text-neutral-content rounded-box p-5 sm:p-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+        <div className="lg:col-span-6 space-y-2.5 sm:space-y-3 min-w-0">
+          <p className="font-accent text-xl sm:text-2xl text-primary">Join the Heritage Kitchen</p>
+          <h2 className="font-heading text-2xl sm:text-3xl font-bold">
             Get Fresh Batch Alerts &amp; Festival Offers
           </h2>
           <p className="text-sm text-neutral-content/80">
@@ -97,7 +97,7 @@ export function NewsletterSection() {
               <Instagram className="w-4 h-4" /> Follow on Instagram
             </a>
             <a
-              href={`https://wa.me/${whatsappNum}`}
+              href={whatsappHref || "#"}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 hover:text-primary"

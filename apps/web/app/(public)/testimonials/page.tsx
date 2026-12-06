@@ -119,7 +119,7 @@ export default function TestimonialsPage() {
                         </span>
                       ) : null}
                     </div>
-                    <p className="text-neutral/90 italic">&ldquo;{item.message}&rdquo;</p>
+                    <p className="text-neutral/90 italic break-words">&ldquo;{item.message}&rdquo;</p>
                     <div className="flex items-center justify-between text-xs text-neutral/75 pt-2 border-t border-base-300">
                       <span className="font-semibold text-neutral">
                         {item.name} · {item.city}
@@ -167,7 +167,7 @@ export default function TestimonialsPage() {
         <aside className="lg:col-span-5">
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="bg-base-200 border border-base-300 rounded-box p-6 space-y-4 sticky top-24"
+            className="bg-base-200 border border-base-300 rounded-box p-5 sm:p-6 space-y-4 lg:sticky lg:top-24"
           >
             <h2 className="font-heading text-2xl font-bold text-neutral flex items-center gap-2">
               <MessageSquarePlus className="w-5 h-5 text-secondary" />

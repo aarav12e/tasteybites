@@ -14,7 +14,7 @@ export function CookieBanner() {
         setVisible(true);
       }
     } catch {
-      // ignore storage restrictions
+      // Ignore storage restrictions
     }
   }, []);
 
@@ -24,7 +24,7 @@ export function CookieBanner() {
     try {
       localStorage.setItem(STORAGE_KEY, level);
     } catch {
-      // ignore
+      // Ignore storage restrictions
     }
     setVisible(false);
   };
@@ -33,7 +33,7 @@ export function CookieBanner() {
     <div
       role="dialog"
       aria-label="Cookie consent"
-      className="fixed bottom-4 left-4 right-4 md:right-auto md:max-w-md z-40 bg-neutral text-neutral-content p-4 rounded-box shadow-xl border border-primary/30"
+      className="fixed bottom-20 md:bottom-4 left-4 right-4 md:right-auto md:max-w-md z-40 bg-neutral text-neutral-content p-4 rounded-box shadow-xl border border-primary/30"
     >
       <p className="text-xs leading-relaxed">
         We use essential cookies to keep your cart and checkout secure, and optional analytics to

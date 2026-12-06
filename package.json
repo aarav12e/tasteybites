@@ -8,12 +8,17 @@
     "packages/*"
   ],
   "scripts": {
+    "postinstall": "node -e \"const{execSync}=require('node:child_process');try{require.resolve('typescript')}catch{process.exit(0)}execSync('npm run build:shared',{stdio:'inherit'})\"",
     "build:shared": "npm --workspace=@tasteiy/shared run build",
     "dev:api": "npm --workspace=@tasteiy/api run dev",
+    "predev:web": "npm run build:shared",
     "dev:web": "npm --workspace=@tasteiy/web run dev",
+    "predev": "npm run build:shared",
     "dev": "concurrently -n api,web -c yellow,green \"npm run dev:api\" \"npm run dev:web\"",
     "build": "npm run build:shared && npm --workspace=@tasteiy/web run build",
+    "prelint": "npm run build:shared",
     "lint": "npm --workspace=@tasteiy/shared run typecheck && npm --workspace=@tasteiy/api run lint && npm --workspace=@tasteiy/web run lint",
+    "pretypecheck": "npm run build:shared",
     "typecheck": "npm --workspace=@tasteiy/shared run typecheck && npm --workspace=@tasteiy/web run typecheck",
     "test": "npm --workspace=@tasteiy/api test && npm --workspace=@tasteiy/web test",
     "create-admin": "npm --workspace=@tasteiy/api run create-admin",

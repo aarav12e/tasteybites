@@ -5,11 +5,16 @@
   "description": "Tasteiy REST API (Node.js + Express + MongoDB)",
   "main": "src/server.js",
   "scripts": {
+    "predev": "npm --prefix ../.. run build:shared",
     "dev": "node --watch src/server.js",
+    "prestart": "node --input-type=commonjs -e \"if(!require('node:fs').existsSync('../../packages/shared/dist/index.js'))process.exit(1)\" || npm --prefix ../.. run build:shared",
     "start": "node src/server.js",
     "lint": "eslint src",
+    "pretest": "npm --prefix ../.. run build:shared",
     "test": "node --test tests/*.test.js",
+    "precreate-admin": "npm --prefix ../.. run build:shared",
     "create-admin": "node src/scripts/createAdmin.js",
+    "preseed": "npm --prefix ../.. run build:shared",
     "seed": "node src/scripts/seed.js"
   },
   "dependencies": {

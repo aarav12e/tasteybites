@@ -111,7 +111,7 @@ export function BlogArticleView({ post }: { post: BlogPostDTO }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {headings.length > 0 ? (
           <aside className="lg:col-span-4 order-first lg:order-last">
-            <div className="sticky top-24 bg-base-200 border border-base-300 rounded-box p-5 space-y-3">
+            <div className="lg:sticky lg:top-24 bg-base-200 border border-base-300 rounded-box p-5 space-y-3">
               <h2 className="font-heading text-lg font-bold text-neutral">In This Article</h2>
               <nav aria-label="Table of contents">
                 <ul className="space-y-1.5 text-sm">
@@ -131,9 +131,9 @@ export function BlogArticleView({ post }: { post: BlogPostDTO }) {
           </aside>
         ) : null}
 
-        <div className={headings.length > 0 ? "lg:col-span-8" : "lg:col-span-12"}>
+        <div className={headings.length > 0 ? "lg:col-span-8 min-w-0" : "lg:col-span-12 min-w-0"}>
           <div
-            className="prose prose-lg max-w-none font-prose prose-headings:font-heading prose-headings:text-neutral prose-a:text-secondary"
+            className="prose prose-lg max-w-none break-words overflow-x-hidden font-prose prose-headings:font-heading prose-headings:text-neutral prose-a:text-secondary"
             dangerouslySetInnerHTML={{ __html: transformed }}
           />
 

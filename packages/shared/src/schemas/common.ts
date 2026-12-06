@@ -13,7 +13,12 @@ export const slugSchema = z
 export const mongoIdSchema = z.string().regex(mongoIdRegex, "Invalid ID format");
 
 export const imageAssetSchema = z.object({
-  url: z.string().url("Valid image URL is required"),
+  url: z
+    .string()
+    .trim()
+    .refine((val) => val.startsWith("/") || /^https?:\/\//i.test(val), {
+      message: "Valid image URL or path is required",
+    }),
   publicId: z.string().trim().min(1, "Cloudinary publicId is required"),
   alt: z.string().trim().min(2, "Image alt text is mandatory for SEO & accessibility").max(200),
 });
