@@ -64,9 +64,28 @@ export function getAuth0Config(requestOrigin?: string) {
   return { domain, clientId, clientSecret, baseUrl, sessionSecret, userJwtSecret };
 }
 
+function isPlaceholderValue(value: string): boolean {
+  const lower = value.toLowerCase();
+  return (
+    !value ||
+    (lower.startsWith("<") && lower.endsWith(">")) ||
+    lower.includes("your-auth0-") ||
+    lower.startsWith("replace-with-")
+  );
+}
+
 export function isAuth0Configured(): boolean {
   const cfg = getAuth0Config();
-  return Boolean(cfg.domain && cfg.clientId && cfg.clientSecret && cfg.sessionSecret);
+  return Boolean(
+    cfg.domain &&
+      cfg.clientId &&
+      cfg.clientSecret &&
+      cfg.sessionSecret &&
+      !isPlaceholderValue(cfg.domain) &&
+      !isPlaceholderValue(cfg.clientId) &&
+      !isPlaceholderValue(cfg.clientSecret) &&
+      !isPlaceholderValue(cfg.sessionSecret)
+  );
 }
 
 function deriveAesKey(secret: string): Buffer {
