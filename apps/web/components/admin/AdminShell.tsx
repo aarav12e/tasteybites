@@ -41,7 +41,7 @@ export function AdminShell({
 
   const { data, error, isLoading } = useSWR(
     "/admin/me",
-    () => apiFetch<{ adminId: string; totpEnabled: boolean }>("/admin/me", { isAdmin: true }),
+    () => apiFetch<{ adminId: string }>("/admin/me", { isAdmin: true }),
     { shouldRetryOnError: false }
   );
 

@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { authenticator } from "otplib";
 import { env } from "../../config/env.js";
 import { AuditLog } from "../../models/AuditLog.js";
 import { BlogPost } from "../../models/BlogPost.js";
@@ -26,7 +25,7 @@ function getTrackerEntry(key) {
   return existing;
 }
 
-export async function loginAdmin({ adminId, password, totpCode, ip }) {
+export async function loginAdmin({ adminId, password, ip }) {
   const tracker = getTrackerEntry(ip || "global");
   const now = Date.now();
 
@@ -52,14 +51,7 @@ export async function loginAdmin({ adminId, password, totpCode, ip }) {
     ? await bcrypt.compare(password, env.ADMIN_PASSWORD_HASH)
     : false;
 
-  let totpMatches = true;
-  if (env.ADMIN_TOTP_SECRET) {
-    totpMatches = Boolean(
-      totpCode && authenticator.check(totpCode, env.ADMIN_TOTP_SECRET)
-    );
-  }
-
-  if (!idMatches || !passwordMatches || !totpMatches) {
+  if (!idMatches || !passwordMatches) {
     tracker.count += 1;
     if (tracker.count >= 5) {
       tracker.lockedUntil = now + 15 * 60 * 1000;
@@ -88,7 +80,7 @@ export async function loginAdmin({ adminId, password, totpCode, ip }) {
     ip,
   });
 
-  return { token, adminId: env.ADMIN_ID, totpEnabled: Boolean(env.ADMIN_TOTP_SECRET) };
+  return { token, adminId: env.ADMIN_ID };
 }
 
 export async function getDashboardStats() {

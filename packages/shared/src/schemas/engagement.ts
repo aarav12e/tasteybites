@@ -24,7 +24,6 @@ export const pincodeCheckSchema = z.object({
 export const adminLoginSchema = z.object({
   adminId: z.string().trim().min(3, "Admin ID is required"),
   password: z.string().min(4, "Password is required"),
-  totpCode: z.string().trim().max(10).optional(),
 });
 
 export const uploadSignSchema = z.object({

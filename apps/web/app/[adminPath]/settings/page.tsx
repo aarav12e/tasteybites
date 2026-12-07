@@ -7,7 +7,6 @@ import { FormEvent, useEffect, useState } from "react";
 import useSWR from "swr";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { apiFetch } from "@/lib/api";
-import { publicEnv } from "@/lib/env";
 import { notify } from "@/lib/notify";
 
 interface ContactMessage {
@@ -203,7 +202,7 @@ export default function AdminSettingsPage() {
           </button>
 
           <a
-            href={`${publicEnv.NEXT_PUBLIC_API_URL}/admin/subscribers?format=csv`}
+            href="/api/proxy/admin/subscribers?format=csv"
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-outline btn-sm gap-2"

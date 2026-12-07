@@ -5,14 +5,17 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65535).default(5000),
 
-  CLIENT_URL: z.string().url("CLIENT_URL must be a valid URL"),
+  CLIENT_URL: z
+    .string()
+    .url("CLIENT_URL must be a valid URL")
+    .transform((s) => s.trim().replace(/\/+$/, "")),
   ALLOWED_ORIGINS: z
     .string()
     .min(1)
     .transform((s) =>
       s
         .split(",")
-        .map((v) => v.trim())
+        .map((v) => v.trim().replace(/\/+$/, ""))
         .filter(Boolean)
     ),
 
@@ -25,7 +28,6 @@ const envSchema = z.object({
   ADMIN_ID: z.string().min(3, "ADMIN_ID is required"),
   ADMIN_PASSWORD_HASH: z.string().min(20, "ADMIN_PASSWORD_HASH must be a valid bcrypt hash"),
   ADMIN_SETUP_KEY: z.string().optional().default(""),
-  ADMIN_TOTP_SECRET: z.string().optional().default(""),
 
   CLOUDINARY_CLOUD_NAME: z.string().optional().default(""),
   CLOUDINARY_API_KEY: z.string().optional().default(""),

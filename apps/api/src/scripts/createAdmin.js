@@ -2,7 +2,6 @@ import "dotenv/config";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import bcrypt from "bcryptjs";
-import { authenticator } from "otplib";
 
 async function main() {
   const rl = readline.createInterface({ input, output });
@@ -18,16 +17,11 @@ async function main() {
     }
 
     const hash = await bcrypt.hash(password, 12);
-    const totpSecret = authenticator.generateSecret();
-    const otpauthUrl = authenticator.keyuri(adminId, "Tasteiy Admin", totpSecret);
 
     console.log("\n=== Tasteiy Admin Bootstrap Credentials ===");
-    console.log("Add these to apps/api/.env:\n");
+    console.log("Add these to apps/api/.env (or Render Environment):\n");
     console.log(`ADMIN_ID=${adminId}`);
-    console.log(`ADMIN_PASSWORD_HASH=${hash}`);
-    console.log(`# Optional 2FA (Google Authenticator):`);
-    console.log(`ADMIN_TOTP_SECRET=${totpSecret}`);
-    console.log(`# Authenticator URI: ${otpauthUrl}\n`);
+    console.log(`ADMIN_PASSWORD_HASH=${hash}\n`);
   } finally {
     rl.close();
   }

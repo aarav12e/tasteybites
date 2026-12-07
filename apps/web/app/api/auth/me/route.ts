@@ -1,7 +1,7 @@
 import type { UserProfileDTO } from "@tasteiy/shared";
 import { NextResponse } from "next/server";
 import { getSessionUser, signUserApiToken } from "@/lib/auth-session";
-import { publicEnv } from "@/lib/env";
+import { getServerApiBaseUrl } from "@/lib/api-url";
 
 export async function GET() {
   const user = getSessionUser();
@@ -15,7 +15,7 @@ export async function GET() {
   let profile: UserProfileDTO | null = null;
   try {
     const token = signUserApiToken(user);
-    const res = await fetch(`${publicEnv.NEXT_PUBLIC_API_URL}/account/profile`, {
+    const res = await fetch(`${getServerApiBaseUrl()}/account/profile`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     });

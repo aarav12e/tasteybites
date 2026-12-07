@@ -40,12 +40,18 @@ export function createApp() {
   app.set("trust proxy", 1);
   app.use(requestIdMiddleware);
   app.use(helmet());
+  const allowedOrigins = new Set(
+    [env.CLIENT_URL, ...env.ALLOWED_ORIGINS].map((origin) => origin.trim().replace(/\/+$/, ""))
+  );
+
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || env.ALLOWED_ORIGINS.includes(origin)) {
+        const normalizedOrigin = origin ? origin.trim().replace(/\/+$/, "") : "";
+        if (!normalizedOrigin || allowedOrigins.has(normalizedOrigin)) {
           return callback(null, true);
         }
+        logger.warn({ origin: normalizedOrigin }, "Blocked request from disallowed CORS origin");
         return callback(new Error("Origin not allowed by CORS"));
       },
       credentials: true,

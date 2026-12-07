@@ -8,7 +8,7 @@ import {
   getAuth0Config,
   signUserApiToken,
 } from "@/lib/auth-session";
-import { publicEnv } from "@/lib/env";
+import { getServerApiBaseUrl } from "@/lib/api-url";
 
 interface OAuthStatePayload {
   state: string;
@@ -103,7 +103,7 @@ export async function GET(req: NextRequest) {
     // Sync customer profile in MongoDB via Express API (best-effort)
     try {
       const apiToken = signUserApiToken(sessionUser);
-      await fetch(`${publicEnv.NEXT_PUBLIC_API_URL}/account/profile`, {
+      await fetch(`${getServerApiBaseUrl()}/account/profile`, {
         method: "GET",
         headers: { Authorization: `Bearer ${apiToken}` },
         cache: "no-store",

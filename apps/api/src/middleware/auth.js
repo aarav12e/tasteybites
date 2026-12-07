@@ -6,10 +6,11 @@ export const ADMIN_COOKIE_NAME = "tasteiy_admin_token";
 
 export function getAdminCookieOptions() {
   const isProd = env.NODE_ENV === "production";
+  const isCrossSiteWithoutDomain = isProd && !env.COOKIE_DOMAIN;
   const opts = {
     httpOnly: true,
     secure: isProd,
-    sameSite: "lax",
+    sameSite: isCrossSiteWithoutDomain ? "none" : "lax",
     path: "/",
     maxAge: 24 * 60 * 60 * 1000,
   };

@@ -3,6 +3,7 @@ import type { AuthSessionUser } from "@tasteiy/shared";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { getServerApiBaseUrl } from "@/lib/api-url";
 import { publicEnv } from "@/lib/env";
 
 export const USER_SESSION_COOKIE = "tasteiy_user_session";
@@ -132,7 +133,7 @@ export async function forwardAccountRequest(
 
   try {
     const token = signUserApiToken(user);
-    const res = await fetch(`${publicEnv.NEXT_PUBLIC_API_URL}${path}`, {
+    const res = await fetch(`${getServerApiBaseUrl()}${path}`, {
       method,
       headers: {
         Authorization: `Bearer ${token}`,

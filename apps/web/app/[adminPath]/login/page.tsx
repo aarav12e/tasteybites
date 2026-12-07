@@ -18,7 +18,7 @@ export default function AdminLoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<AdminLoginInput>({
     resolver: zodResolver(adminLoginSchema),
-    defaultValues: { adminId: "", password: "", totpCode: "" },
+    defaultValues: { adminId: "", password: "" },
   });
 
   const onSubmit = async (values: AdminLoginInput) => {
@@ -71,17 +71,6 @@ export default function AdminLoginPage() {
             {errors.password ? (
               <p className="text-xs text-error mt-1">{errors.password.message}</p>
             ) : null}
-          </div>
-
-          <div>
-            <label className="label-text text-xs font-medium">2FA Code (if enabled)</label>
-            <input
-              type="text"
-              inputMode="numeric"
-              placeholder="6-digit Authenticator code"
-              className="input input-bordered w-full bg-base-200 mt-1"
-              {...register("totpCode")}
-            />
           </div>
 
           <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full">

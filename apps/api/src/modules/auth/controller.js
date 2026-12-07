@@ -6,12 +6,12 @@ import { recordAuditLog } from "../audit/service.js";
 import * as authService from "./service.js";
 
 export const login = asyncHandler(async (req, res) => {
-  const { token, adminId, totpEnabled } = await authService.loginAdmin({
+  const { token, adminId } = await authService.loginAdmin({
     ...req.body,
     ip: req.ip,
   });
   res.cookie(ADMIN_COOKIE_NAME, token, getAdminCookieOptions());
-  return sendSuccess(res, { adminId, totpEnabled });
+  return sendSuccess(res, { adminId });
 });
 
 export const logout = asyncHandler(async (req, res) => {
@@ -35,7 +35,6 @@ export const logout = asyncHandler(async (req, res) => {
 export const me = asyncHandler(async (req, res) => {
   return sendSuccess(res, {
     adminId: req.admin.id,
-    totpEnabled: Boolean(env.ADMIN_TOTP_SECRET),
   });
 });
 

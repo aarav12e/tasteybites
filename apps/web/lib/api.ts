@@ -1,5 +1,5 @@
 import type { ApiErrorResponse, ApiMeta, ApiSuccessResponse } from "@tasteiy/shared";
-import { publicEnv } from "./env";
+import { getServerApiBaseUrl } from "./api-url";
 
 export class ApiClientError extends Error {
   status: number;
@@ -25,7 +25,10 @@ export async function apiFetch<T>(
 ): Promise<{ data: T; meta?: ApiMeta }> {
   const { revalidate, isAdmin = false, headers: customHeaders, ...rest } = options;
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = `${publicEnv.NEXT_PUBLIC_API_URL}${normalizedPath}`;
+  const isBrowser = typeof window !== "undefined";
+  const url = isBrowser
+    ? `/api/proxy${normalizedPath}`
+    : `${getServerApiBaseUrl()}${normalizedPath}`;
 
   const method = (rest.method || "GET").toUpperCase();
   const headers = new Headers(customHeaders);
@@ -40,10 +43,19 @@ export async function apiFetch<T>(
     ...rest,
     headers,
     ...(isAdmin ? { credentials: "include" as RequestCredentials } : {}),
-    ...(revalidate !== undefined ? { next: { revalidate } } : {}),
+    ...(revalidate !== undefined && !isBrowser ? { next: { revalidate } } : {}),
   };
 
-  const res = await fetch(url, fetchInit);
+  let res: Response;
+  try {
+    res = await fetch(url, fetchInit);
+  } catch (err) {
+    throw new ApiClientError(
+      err instanceof Error ? `Could not connect to API (${err.message})` : "Could not connect to API",
+      0,
+      "NETWORK_ERROR"
+    );
+  }
   const json = (await res.json().catch(() => null)) as
     | ApiSuccessResponse<T>
     | ApiErrorResponse
