@@ -13,13 +13,53 @@ interface StoredSession extends AuthSessionUser {
   exp: number;
 }
 
-export function getAuth0Config() {
-  const domain = process.env.AUTH0_DOMAIN?.trim() || "";
-  const clientId = process.env.AUTH0_CLIENT_ID?.trim() || "";
-  const clientSecret = process.env.AUTH0_CLIENT_SECRET?.trim() || "";
-  const baseUrl = (process.env.AUTH0_BASE_URL || publicEnv.NEXT_PUBLIC_SITE_URL).replace(/\/$/, "");
-  const sessionSecret = process.env.AUTH0_SECRET?.trim() || clientSecret;
-  const userJwtSecret = process.env.USER_JWT_SECRET?.trim() || "";
+function cleanEnvValue(value: string | undefined): string {
+  if (!value) return "";
+  let trimmed = value.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    trimmed = trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+/**
+ * Normalizes an Auth0 tenant domain string to a bare hostname
+ * (strips accidental `https://`, quotes, whitespace, or trailing paths).
+ */
+export function normalizeAuth0Domain(rawDomain: string | undefined): string {
+  const cleaned = cleanEnvValue(rawDomain);
+  if (!cleaned) return "";
+  try {
+    const parsed = cleaned.includes("://")
+      ? new URL(cleaned)
+      : new URL(`https://${cleaned.split("/")[0]}`);
+    return parsed.hostname;
+  } catch {
+    return cleaned.replace(/^https?:\/\//i, "").split("/")[0].trim();
+  }
+}
+
+export function getAuth0Config(requestOrigin?: string) {
+  const domain = normalizeAuth0Domain(process.env.AUTH0_DOMAIN);
+  const clientId = cleanEnvValue(process.env.AUTH0_CLIENT_ID);
+  const clientSecret = cleanEnvValue(process.env.AUTH0_CLIENT_SECRET);
+  const rawBaseUrl = cleanEnvValue(process.env.AUTH0_BASE_URL).replace(/\/+$/, "");
+  const siteBaseUrl = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
+  const isRemoteRequest =
+    Boolean(requestOrigin) && !/localhost|127\.0\.0\.1/i.test(requestOrigin as string);
+
+  let baseUrl = rawBaseUrl || siteBaseUrl;
+  if (isRemoteRequest && (!rawBaseUrl || /localhost|127\.0\.0\.1/i.test(rawBaseUrl))) {
+    baseUrl = /localhost|127\.0\.0\.1/i.test(siteBaseUrl)
+      ? (requestOrigin as string).replace(/\/+$/, "")
+      : siteBaseUrl;
+  }
+
+  const sessionSecret = cleanEnvValue(process.env.AUTH0_SECRET) || clientSecret;
+  const userJwtSecret = cleanEnvValue(process.env.USER_JWT_SECRET);
 
   return { domain, clientId, clientSecret, baseUrl, sessionSecret, userJwtSecret };
 }

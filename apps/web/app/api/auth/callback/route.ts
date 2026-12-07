@@ -10,6 +10,8 @@ import {
 } from "@/lib/auth-session";
 import { getServerApiBaseUrl } from "@/lib/api-url";
 
+export const dynamic = "force-dynamic";
+
 interface OAuthStatePayload {
   state: string;
   returnTo: string;
@@ -27,7 +29,9 @@ function decodeJwtPayload(jwtToken: string): Record<string, unknown> | null {
 }
 
 export async function GET(req: NextRequest) {
-  const { domain, clientId, clientSecret, baseUrl, sessionSecret } = getAuth0Config();
+  const { domain, clientId, clientSecret, baseUrl, sessionSecret } = getAuth0Config(
+    req.nextUrl.origin
+  );
 
   const authError = req.nextUrl.searchParams.get("error");
   if (authError) {
