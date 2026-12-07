@@ -23,7 +23,14 @@ export async function GET(req: NextRequest) {
     const mode = req.nextUrl.searchParams.get("mode");
 
     const state = crypto.randomBytes(24).toString("hex");
-    const authorizeUrl = new URL(`https://${domain}/authorize`);
+    let authorizeUrl: URL;
+    try {
+      authorizeUrl = new URL(`https://${domain}/authorize`);
+    } catch {
+      throw new Error(
+        "Invalid AUTH0_DOMAIN in Vercel Environment Variables. Set it to your tenant hostname only (e.g. dev-xxxx.us.auth0.com) with no spaces, quotes, or extra text."
+      );
+    }
     authorizeUrl.searchParams.set("response_type", "code");
     authorizeUrl.searchParams.set("client_id", clientId);
     authorizeUrl.searchParams.set("redirect_uri", `${baseUrl}/api/auth/callback`);

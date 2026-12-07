@@ -365,20 +365,6 @@ export function Footer({ settings }: { settings?: StoreSettingsDTO | null }) {
                 </li>
               ) : null}
             </ul>
-
-            <div className="pt-2">
-              <p className="text-xs text-[#FFF8EC]/70 mb-2">100% Secure Payments via Razorpay</p>
-              <div className="flex flex-wrap gap-1.5 text-[11px] font-medium">
-                {["UPI", "Visa / RuPay", "Mastercard", "NetBanking"].map((badge) => (
-                  <span
-                    key={badge}
-                    className="px-2.5 py-1 rounded-md bg-white/10 border border-white/10 hover:border-[#F5C518]/50 hover:text-[#F5C518] transition-colors"
-                  >
-                    {badge}
-                  </span>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
 

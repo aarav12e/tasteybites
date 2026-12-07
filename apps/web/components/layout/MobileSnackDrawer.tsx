@@ -480,13 +480,13 @@ export function MobileSnackDrawer({
           >
             Google Sign In
           </a>
-          <a
-            href="/api/auth/login?mode=signup&returnTo=/account"
+          <Link
+            href="/account?mode=signup"
             onClick={onClose}
             className="btn btn-sm bg-[#B51E06] text-white border-none rounded-full"
           >
             Sign Up
-          </a>
+          </Link>
         </div>
       ) : null}
     </div>

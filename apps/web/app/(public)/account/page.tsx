@@ -9,7 +9,8 @@ export const metadata: Metadata = {
 export default function AccountPage({
   searchParams,
 }: {
-  searchParams: { authError?: string };
+  searchParams: { authError?: string; mode?: string };
 }) {
-  return <AccountDashboardClient authError={searchParams.authError} />;
+  const initialMode = searchParams.mode === "signup" ? "signup" : "signin";
+  return <AccountDashboardClient authError={searchParams.authError} initialMode={initialMode} />;
 }

@@ -47,12 +47,12 @@ export function AccountMenu({
           <UserIcon className="w-4 h-4" />
           <span className="hidden sm:inline">Sign In</span>
         </Link>
-        <a
-          href="/api/auth/login?mode=signup&returnTo=/account"
+        <Link
+          href="/account?mode=signup"
           className="hidden md:inline-flex btn btn-sm btn-outline rounded-full border-[#3B2416]/35 text-[#3B2416] hover:bg-[#3B2416] hover:text-[#FFF8EC] px-3.5 text-xs font-semibold"
         >
           Sign Up
-        </a>
+        </Link>
       </div>
     );
   }
