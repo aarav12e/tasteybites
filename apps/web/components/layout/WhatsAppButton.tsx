@@ -9,6 +9,7 @@ export function WhatsAppButton() {
 
   return (
     <a
+      id="tasteiy-whatsapp-fab"
       href={href}
       target="_blank"
       rel="noopener noreferrer"

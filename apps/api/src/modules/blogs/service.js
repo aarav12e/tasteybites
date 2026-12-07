@@ -80,7 +80,7 @@ export async function getBlogById(id) {
 }
 
 export async function createBlog(input, ip) {
-  const slug = input.slug || slugify(input.title);
+  const slug = slugify(input.slug || input.title);
   const cleanContent = sanitizeBlogHtml(input.content);
   const readingTime = calculateReadingTime(cleanContent);
   const publishedAt =
@@ -128,7 +128,8 @@ export async function updateBlog(id, input, ip) {
     }
   }
 
-  const nextSlug = input.slug || (input.title ? slugify(input.title) : existing.slug);
+  const oldSlug = existing.slug;
+  const nextSlug = slugify(input.slug || (input.title ? input.title : existing.slug));
   const nextContent = input.content ? sanitizeBlogHtml(input.content) : existing.content;
   const readingTime = calculateReadingTime(nextContent);
   const nextStatus = input.status || existing.status;
@@ -152,7 +153,11 @@ export async function updateBlog(id, input, ip) {
     details: { title: existing.title, status: existing.status },
     ip,
   });
-  await triggerNextRevalidate(["/", "/blog", `/blog/${existing.slug}`]);
+  const pathsToRevalidate = ["/", "/blog", `/blog/${existing.slug}`];
+  if (oldSlug && oldSlug !== existing.slug) {
+    pathsToRevalidate.push(`/blog/${oldSlug}`);
+  }
+  await triggerNextRevalidate(pathsToRevalidate);
   return existing.toObject();
 }
 

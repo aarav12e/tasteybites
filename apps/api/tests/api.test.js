@@ -51,6 +51,10 @@ describe("Tasteiy API security & core helpers", () => {
     assert.equal(resGet.status, 401);
     assert.equal(resGet.body.success, false);
 
+    const resCustomers = await request(app).get("/api/v1/admin/customers");
+    assert.equal(resCustomers.status, 401);
+    assert.equal(resCustomers.body.code, "UNAUTHORIZED");
+
     const resPost = await request(app)
       .post("/api/v1/admin/products")
       .send({ name: "Test" });

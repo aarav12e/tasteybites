@@ -10,6 +10,26 @@ export const slugSchema = z
   .max(140)
   .regex(slugRegex, "Slug must contain lowercase letters, numbers, and hyphens only");
 
+export const gpsLocationSchema = z
+  .string()
+  .trim()
+  .max(500, "GPS location must be 500 characters or fewer")
+  .refine(
+    (val) => {
+      if (!val) return true;
+      return (
+        /^https?:\/\/\S+$/i.test(val) ||
+        /^-?\d{1,2}(\.\d+)?,\s*-?\d{1,3}(\.\d+)?$/.test(val)
+      );
+    },
+    {
+      message:
+        "Paste a valid Google Maps link (https://...) or GPS coordinates (e.g. 25.5941, 85.1376)",
+    }
+  )
+  .optional()
+  .default("");
+
 export const mongoIdSchema = z.string().regex(mongoIdRegex, "Invalid ID format");
 
 export const imageAssetSchema = z.object({

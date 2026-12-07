@@ -9,6 +9,7 @@ const addressSchema = new mongoose.Schema(
     state: { type: String, required: true, trim: true, maxlength: 80 },
     pincode: { type: String, required: true, trim: true, maxlength: 10 },
     country: { type: String, trim: true, default: "India", maxlength: 60 },
+    gpsLocation: { type: String, trim: true, default: "", maxlength: 500 },
     isDefault: { type: Boolean, default: false },
   },
   { _id: true }

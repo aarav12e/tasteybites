@@ -16,6 +16,7 @@ import { useForm } from "react-hook-form";
 import useSWR from "swr";
 import { z } from "zod";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { GpsLocationInput } from "@/components/account/GpsLocationInput";
 import { useMounted } from "@/hooks/useMounted";
 import { apiFetch } from "@/lib/api";
 import { publicEnv } from "@/lib/env";
@@ -62,7 +63,15 @@ export default function CheckoutPage() {
     resolver: zodResolver(checkoutFormSchema),
     defaultValues: {
       customer: { name: "", email: "", phone: "" },
-      shippingAddress: { line1: "", line2: "", city: "", state: "", pincode: "", country: "India" },
+      shippingAddress: {
+        line1: "",
+        line2: "",
+        city: "",
+        state: "",
+        pincode: "",
+        country: "India",
+        gpsLocation: "",
+      },
       notes: "",
     },
   });
@@ -94,6 +103,7 @@ export default function CheckoutPage() {
       setValue("shippingAddress.state", defaultAddr.state);
       setValue("shippingAddress.pincode", defaultAddr.pincode);
       setValue("shippingAddress.country", defaultAddr.country || "India");
+      setValue("shippingAddress.gpsLocation", defaultAddr.gpsLocation || "");
     }
   }, [authenticated, user, profile, getValues, setValue]);
 
@@ -333,6 +343,9 @@ export default function CheckoutPage() {
                         setValue("shippingAddress.state", addr.state, { shouldValidate: true });
                         setValue("shippingAddress.pincode", addr.pincode, { shouldValidate: true });
                         setValue("shippingAddress.country", addr.country || "India");
+                        setValue("shippingAddress.gpsLocation", addr.gpsLocation || "", {
+                          shouldValidate: true,
+                        });
                       }}
                       className={`btn btn-xs h-8 px-3 rounded-full gap-1.5 ${
                         selectedAddressId === addr._id
@@ -430,6 +443,17 @@ export default function CheckoutPage() {
                 {pincodeStatus.message}
               </p>
             ) : null}
+
+            <GpsLocationInput
+              registration={register("shippingAddress.gpsLocation")}
+              onCaptured={(url) =>
+                setValue("shippingAddress.gpsLocation", url, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }
+              error={errors.shippingAddress?.gpsLocation?.message}
+            />
 
             <div>
               <label className="label-text text-xs font-medium">Delivery Note (Optional)</label>

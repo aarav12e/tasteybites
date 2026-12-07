@@ -39,3 +39,20 @@ export function calculateCouponDiscount(
   }
   return Math.min(discount, subtotal);
 }
+
+/**
+ * Converts either a pasted Maps URL or raw `lat, lng` coordinates
+ * into a safe clickable Google Maps URL.
+ */
+export function toGoogleMapsHref(gpsLocation?: string | null): string | null {
+  if (!gpsLocation) return null;
+  const trimmed = gpsLocation.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\/\S+$/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (/^-?\d{1,2}(\.\d+)?,\s*-?\d{1,3}(\.\d+)?$/.test(trimmed)) {
+    return `https://maps.google.com/?q=${encodeURIComponent(trimmed.replace(/\s+/g, ""))}`;
+  }
+  return null;
+}

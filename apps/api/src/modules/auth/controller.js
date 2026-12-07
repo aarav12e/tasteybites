@@ -49,3 +49,8 @@ export const auditLogs = asyncHandler(async (req, res) => {
   const { items, meta } = await authService.getAuditLogs(page, limit);
   return sendSuccess(res, items, meta);
 });
+
+export const customers = asyncHandler(async (_req, res) => {
+  const data = await authService.getCustomerCrmOverview();
+  return sendSuccess(res, data);
+});

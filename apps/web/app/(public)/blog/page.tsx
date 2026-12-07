@@ -13,6 +13,25 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
+const BLOG_TOPICS = [
+  "Heritage & Recipes",
+  "Snack History",
+  "Ingredient Stories",
+  "Food Culture",
+] as const;
+
+function buildPageHref(
+  page: number,
+  searchParams: { search?: string; category?: string; tag?: string }
+) {
+  const qs = new URLSearchParams();
+  if (searchParams.search) qs.set("search", searchParams.search);
+  if (searchParams.category) qs.set("category", searchParams.category);
+  if (searchParams.tag) qs.set("tag", searchParams.tag);
+  qs.set("page", String(page));
+  return `/blog?${qs.toString()}`;
+}
+
 export default async function BlogListPage({
   searchParams,
 }: {
@@ -31,21 +50,54 @@ export default async function BlogListPage({
     300
   );
 
+  const isFirstUnfilteredPage =
+    (meta?.page || 1) === 1 && !searchParams.search && !searchParams.category && !searchParams.tag;
+  const featuredPost = isFirstUnfilteredPage && posts.length > 0 ? posts[0] : null;
+  const gridPosts = featuredPost ? posts.slice(1) : posts;
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-10 space-y-8">
-      <header className="space-y-2 border-b border-base-300 pb-6">
+      <header className="space-y-3 border-b border-base-300 pb-6">
         <p className="font-accent text-2xl text-secondary">Stories &amp; Recipes</p>
-        <h1 className="text-4xl font-heading font-bold text-neutral">The Tasteiy Food Journal</h1>
-        <p className="text-neutral/80 max-w-2xl text-sm">
-          Explore the history of Indian snacks, heirloom ingredients, festive traditions, and
-          kitchen storage tips.
+        <h1 className="text-4xl sm:text-5xl font-heading font-bold text-neutral tracking-tight">
+          The Tasteiy Food Journal
+        </h1>
+        <p className="font-prose text-neutral/80 max-w-2xl text-base leading-relaxed">
+          Explore the history of Bihari &amp; Indian heritage snacks, heirloom ingredients, festive
+          traditions, and practical pantry storage notes.
         </p>
+
+        <div className="flex flex-wrap gap-2 pt-2">
+          <Link
+            href="/blog"
+            className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+              !searchParams.category
+                ? "bg-neutral text-base-100 border-neutral"
+                : "bg-base-200 text-neutral/80 border-base-300 hover:border-neutral/40"
+            }`}
+          >
+            All Topics
+          </Link>
+          {BLOG_TOPICS.map((topic) => (
+            <Link
+              key={topic}
+              href={`/blog?category=${encodeURIComponent(topic)}`}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                searchParams.category === topic
+                  ? "bg-primary text-primary-content border-primary"
+                  : "bg-base-200 text-neutral/80 border-base-300 hover:border-primary/60"
+              }`}
+            >
+              {topic}
+            </Link>
+          ))}
+        </div>
       </header>
 
       <form
         method="GET"
         action="/blog"
-        className="flex flex-wrap gap-3 bg-base-200 border border-base-300 rounded-box p-4"
+        className="flex flex-wrap gap-3 bg-base-200 border border-base-300 rounded-2xl p-4"
       >
         <input
           type="search"
@@ -60,30 +112,51 @@ export default async function BlogListPage({
           className="select select-sm select-bordered bg-base-100"
         >
           <option value="">All Topics</option>
-          <option value="Snack History">Snack History</option>
-          <option value="Ingredient Stories">Ingredient Stories</option>
-          <option value="Food Culture">Food Culture</option>
-          <option value="Heritage & Recipes">Heritage &amp; Recipes</option>
+          {BLOG_TOPICS.map((topic) => (
+            <option key={topic} value={topic}>
+              {topic}
+            </option>
+          ))}
         </select>
-        <button type="submit" className="btn btn-primary btn-sm">
+        <button type="submit" className="btn btn-primary btn-sm rounded-xl">
           Filter
         </button>
-        <Link href="/blog" className="btn btn-ghost btn-sm">
+        <Link href="/blog" className="btn btn-ghost btn-sm rounded-xl">
           Reset
         </Link>
       </form>
 
+      {searchParams.tag ? (
+        <div className="flex items-center gap-2 text-xs text-neutral/80">
+          <span>Filtering by tag:</span>
+          <span className="badge bg-primary/25 text-neutral border-none font-semibold">
+            #{searchParams.tag}
+          </span>
+          <Link href="/blog" className="text-secondary hover:underline">
+            Clear tag
+          </Link>
+        </div>
+      ) : null}
+
       {posts.length > 0 ? (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {posts.map((post) => (
-              <BlogCard key={post._id} post={post} />
-            ))}
-          </div>
+        <div className="space-y-8">
+          {featuredPost ? <BlogCard post={featuredPost} featured /> : null}
+
+          {gridPosts.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {gridPosts.map((post) => (
+                <BlogCard key={post._id} post={post} />
+              ))}
+            </div>
+          ) : null}
+
           {meta && meta.totalPages > 1 ? (
             <div className="flex justify-center gap-2 pt-4">
               {meta.page > 1 ? (
-                <Link href={`/blog?page=${meta.page - 1}`} className="btn btn-sm btn-outline">
+                <Link
+                  href={buildPageHref(meta.page - 1, searchParams)}
+                  className="btn btn-sm btn-outline rounded-full"
+                >
                   Previous
                 </Link>
               ) : null}
@@ -91,17 +164,23 @@ export default async function BlogListPage({
                 Page {meta.page} of {meta.totalPages}
               </span>
               {meta.page < meta.totalPages ? (
-                <Link href={`/blog?page=${meta.page + 1}`} className="btn btn-sm btn-outline">
+                <Link
+                  href={buildPageHref(meta.page + 1, searchParams)}
+                  className="btn btn-sm btn-outline rounded-full"
+                >
                   Next
                 </Link>
               ) : null}
             </div>
           ) : null}
-        </>
+        </div>
       ) : (
-        <div className="bg-base-200 border border-base-300 rounded-box p-12 text-center space-y-3">
+        <div className="bg-base-200 border border-base-300 rounded-2xl p-12 text-center space-y-3">
           <p className="font-heading text-2xl text-neutral">No articles found</p>
-          <Link href="/blog" className="btn btn-primary btn-sm">
+          <p className="text-sm text-neutral/70">
+            Try clearing filters or check back soon for new stories from Tasteiy Kitchen.
+          </p>
+          <Link href="/blog" className="btn btn-primary btn-sm rounded-full px-5">
             View All Articles
           </Link>
         </div>

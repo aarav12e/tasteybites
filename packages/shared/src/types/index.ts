@@ -112,6 +112,7 @@ export interface OrderDTO {
     state: string;
     pincode: string;
     country: string;
+    gpsLocation?: string;
   };
   items: OrderItemDTO[];
   subtotal: number;
@@ -194,6 +195,7 @@ export interface UserAddressDTO {
   state: string;
   pincode: string;
   country: string;
+  gpsLocation?: string;
   isDefault: boolean;
 }
 

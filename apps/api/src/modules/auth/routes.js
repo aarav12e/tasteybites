@@ -11,6 +11,7 @@ router.post("/login", authLimiter, validate(adminLoginSchema), controller.login)
 router.post("/logout", requireAdmin, controller.logout);
 router.get("/me", requireAdmin, controller.me);
 router.get("/stats", requireAdmin, controller.stats);
+router.get("/customers", requireAdmin, controller.customers);
 router.get("/audit-logs", requireAdmin, controller.auditLogs);
 
 export default router;

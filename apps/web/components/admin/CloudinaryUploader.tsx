@@ -17,12 +17,14 @@ export function CloudinaryUploader({
   images = [],
   onRemove,
   multiple = true,
+  compact = false,
 }: {
   folder: "products" | "blogs" | "categories" | "testimonials";
   onUploaded: (asset: ImageAsset) => void;
   images?: ImageAsset[];
   onRemove?: (publicId: string) => void;
   multiple?: boolean;
+  compact?: boolean;
 }) {
   const [altText, setAltText] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -40,10 +42,17 @@ export function CloudinaryUploader({
       notify.error("Image must be 5 MB or smaller.");
       return;
     }
-    if (altText.trim().length < 2) {
-      notify.error("Please enter descriptive alt text before uploading (required for SEO).");
-      return;
-    }
+    const derivedAlt = file.name
+      .replace(/\.[^.]+$/, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const effectiveAlt =
+      altText.trim().length >= 2
+        ? altText.trim()
+        : derivedAlt.length >= 2
+          ? derivedAlt
+          : "Tasteiy kitchen photo";
 
     setUploading(true);
     try {
@@ -86,7 +95,7 @@ export function CloudinaryUploader({
       onUploaded({
         url: uploaded.secure_url,
         publicId: uploaded.public_id,
-        alt: altText.trim(),
+        alt: effectiveAlt,
       });
       setAltText("");
       notify.success("Image uploaded to Cloudinary!");
@@ -112,25 +121,33 @@ export function CloudinaryUploader({
 
   return (
     <div className="space-y-3 bg-base-100 border border-base-300 rounded-box p-4">
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-        <div className="sm:col-span-7">
-          <label className="label-text text-xs font-medium">
-            Image Alt Text (required before upload) *
+      <div
+        className={
+          compact
+            ? "flex flex-col gap-2.5"
+            : "grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
+        }
+      >
+        <div className={compact ? "w-full" : "sm:col-span-7"}>
+          <label className="label-text text-xs font-medium block">
+            Image Alt Text (optional — auto-fills from filename)
           </label>
           <input
             type="text"
             value={altText}
             onChange={(e) => setAltText(e.target.value)}
-            placeholder="e.g. Golden stamped Desi Ghee Thekua on brass plate"
+            placeholder="e.g. Golden stamped Desi Ghee Thekua"
             className="input input-sm input-bordered w-full mt-1"
           />
         </div>
-        <div className="sm:col-span-5">
+        <div className={compact ? "w-full" : "sm:col-span-5"}>
           <label
-            className={`btn btn-sm btn-primary w-full gap-2 ${uploading ? "btn-disabled" : ""}`}
+            className={`btn btn-sm btn-primary w-full gap-2 whitespace-nowrap ${uploading ? "btn-disabled" : ""}`}
           >
-            <Upload className="w-4 h-4" />
-            {uploading ? "Uploading..." : multiple || images.length === 0 ? "Upload Image" : "Replace Image"}
+            <Upload className="w-4 h-4 shrink-0" />
+            <span>
+              {uploading ? "Uploading..." : multiple || images.length === 0 ? "Upload Image" : "Replace Image"}
+            </span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
@@ -143,7 +160,11 @@ export function CloudinaryUploader({
       </div>
 
       {images.length > 0 ? (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+        <div
+          className={`grid gap-2.5 pt-2 ${
+            compact ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4 gap-3"
+          }`}
+        >
           {images.map((img) => (
             <div
               key={img.publicId}

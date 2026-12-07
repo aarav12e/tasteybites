@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { gpsLocationSchema } from "./common.js";
 
 export const indianPhoneRegex = /^(\+91)?[6-9]\d{9}$/;
 export const indianPincodeRegex = /^[1-9][0-9]{5}$/;
@@ -11,6 +12,7 @@ export const userAddressInputSchema = z.object({
   state: z.string().trim().min(2, "State is required").max(80),
   pincode: z.string().trim().regex(indianPincodeRegex, "Enter a valid 6-digit Indian pincode"),
   country: z.string().trim().min(2).max(60).default("India"),
+  gpsLocation: gpsLocationSchema,
   isDefault: z.boolean().optional().default(false),
 });
 

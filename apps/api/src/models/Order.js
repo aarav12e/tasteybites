@@ -27,6 +27,7 @@ const orderSchema = new mongoose.Schema(
       state: { type: String, required: true },
       pincode: { type: String, required: true },
       country: { type: String, default: "India" },
+      gpsLocation: { type: String, trim: true, default: "" },
     },
     items: { type: [orderItemSchema], required: true },
     subtotal: { type: Number, required: true },

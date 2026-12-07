@@ -194,3 +194,28 @@
     transform: translate3d(calc(var(--slide-idx, 0) * -100%), 0, 0);
   }
 }
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: rgba(59, 36, 22, 0.38);
+  pointer-events: none;
+  height: 0;
+}
+
+@media (min-width: 640px) {
+  .article-dropcap > p:first-of-type::first-letter {
+    float: left;
+    font-family: var(--font-playfair), serif;
+    font-size: 3.4rem;
+    font-weight: 700;
+    line-height: 0.85;
+    padding-right: 0.6rem;
+    padding-top: 0.25rem;
+    color: #C2391D;
+  }
+}
+
+body[data-admin-shell="true"] #tasteiy-whatsapp-fab {
+  display: none;
+}

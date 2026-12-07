@@ -2,14 +2,16 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  toGoogleMapsHref,
   userAddressInputSchema,
   type UserAddressDTO,
   type UserAddressInput,
 } from "@tasteiy/shared";
-import { MapPin, Pencil, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, MapPin, Navigation, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { notify } from "@/lib/notify";
+import { GpsLocationInput } from "./GpsLocationInput";
 
 export function AddressBookSection({
   addresses,
@@ -26,6 +28,7 @@ export function AddressBookSection({
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<UserAddressInput>({
     resolver: zodResolver(userAddressInputSchema),
@@ -37,6 +40,7 @@ export function AddressBookSection({
       state: "",
       pincode: "",
       country: "India",
+      gpsLocation: "",
       isDefault: false,
     },
   });
@@ -51,6 +55,7 @@ export function AddressBookSection({
       state: "",
       pincode: "",
       country: "India",
+      gpsLocation: "",
       isDefault: addresses.length === 0,
     });
     setShowAddressForm(true);
@@ -66,6 +71,7 @@ export function AddressBookSection({
       state: addr.state,
       pincode: addr.pincode,
       country: addr.country || "India",
+      gpsLocation: addr.gpsLocation || "",
       isDefault: addr.isDefault,
     });
     setShowAddressForm(true);
@@ -238,6 +244,15 @@ export function AddressBookSection({
             </div>
           </div>
 
+          <GpsLocationInput
+            registration={register("gpsLocation")}
+            onCaptured={(url) =>
+              setValue("gpsLocation", url, { shouldValidate: true, shouldDirty: true })
+            }
+            error={errors.gpsLocation?.message}
+            inputClassName="input input-sm input-bordered w-full bg-base-100"
+          />
+
           <label className="inline-flex items-center gap-2 cursor-pointer">
             <input type="checkbox" className="checkbox checkbox-xs checkbox-primary" {...register("isDefault")} />
             <span className="text-xs font-medium text-neutral">Use as default shipping address</span>
@@ -280,6 +295,21 @@ export function AddressBookSection({
                   <br />
                   {addr.city}, {addr.state} — {addr.pincode}
                 </p>
+                {(() => {
+                  const mapHref = toGoogleMapsHref(addr.gpsLocation);
+                  return mapHref ? (
+                    <a
+                      href={mapHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-secondary hover:underline pt-0.5"
+                    >
+                      <Navigation className="w-3 h-3" />
+                      <span>GPS Pin Saved</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : null;
+                })()}
               </div>
 
               <div className="flex items-center justify-between pt-2 border-t border-base-300/70">

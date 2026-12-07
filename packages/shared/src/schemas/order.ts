@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { mongoIdSchema } from "./common.js";
+import { gpsLocationSchema, mongoIdSchema } from "./common.js";
 
 export const orderStatusValues = [
   "pending",
@@ -27,6 +27,7 @@ export const shippingAddressSchema = z.object({
     .trim()
     .regex(/^[1-9][0-9]{5}$/, "Enter a valid 6-digit Indian pincode"),
   country: z.string().trim().min(2).max(60).default("India"),
+  gpsLocation: gpsLocationSchema,
 });
 
 export const customerInfoSchema = z.object({

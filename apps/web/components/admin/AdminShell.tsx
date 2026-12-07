@@ -14,6 +14,7 @@ import {
   Settings,
   ShoppingCart,
   TicketPercent,
+  Users,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -44,6 +45,13 @@ export function AdminShell({
     () => apiFetch<{ adminId: string }>("/admin/me", { isAdmin: true }),
     { shouldRetryOnError: false }
   );
+
+  useEffect(() => {
+    document.body.dataset.adminShell = "true";
+    return () => {
+      delete document.body.dataset.adminShell;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -101,6 +109,7 @@ export function AdminShell({
     { href: `/${adminPath}/products`, label: "Products", icon: Package },
     { href: `/${adminPath}/categories`, label: "Categories", icon: FolderTree },
     { href: `/${adminPath}/orders`, label: "Orders", icon: ShoppingCart },
+    { href: `/${adminPath}/customers`, label: "Customers", icon: Users },
     { href: `/${adminPath}/blogs`, label: "Blogs", icon: FileText },
     { href: `/${adminPath}/testimonials`, label: "Reviews", icon: MessageSquareQuote },
     { href: `/${adminPath}/coupons`, label: "Coupons", icon: TicketPercent },
